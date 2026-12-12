@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* --- Warna: `accent` untuk teks dan garis, `solid` untuk bidang biru ------ */
+
+:root {
+  color-scheme: light;
+  --canvas: #f2f4f8;
+  --card: #ffffff;
+  --ink: #0f1728;
+  --soft: #4a5770;
+  --line: #dde3ed;
+  --accent: #1d4fd8;
+  --accent-soft: #e7eeff;
+  --solid: #1d4fd8;
+  --solid-strong: #173fae;
+  --card-shadow: 0 1px 2px rgb(15 23 40 / 0.04), 0 6px 20px -8px rgb(15 23 40 / 0.1);
+  --card-shadow-lift: 0 2px 4px rgb(15 23 40 / 0.05), 0 16px 32px -12px rgb(15 23 40 / 0.2);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #0b101d;
+  --card: #151c2d;
+  --ink: #edf1f9;
+  --soft: #abb6cb;
+  --line: #29344b;
+  --accent: #93b4ff;
+  --accent-soft: #1e2b4b;
+  --solid: #2857d9;
+  --solid-strong: #1d45b8;
+  --card-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  --card-shadow-lift: 0 16px 32px -12px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --font-sans: var(--font-schibsted), system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-solid: var(--solid);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+/* --- Komponen ------------------------------------------------------------ */
+
+@layer components {
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--card);
+    box-shadow: var(--card-shadow);
+    transition:
+      translate 200ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .card-solid {
+    border-color: transparent;
+    background: var(--solid);
+    color: #ffffff;
+  }
+
+  .card-solid :focus-visible {
+    outline-color: #ffffff;
+  }
+
+  .button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 0.75rem;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition:
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .button-primary {
+    background: var(--solid);
+    color: #ffffff;
+  }
+
+  .button-primary:hover {
+    background: var(--solid-strong);
+  }
+
+  .button-outline {
+    border-color: var(--line);
+    background: var(--card);
+    color: var(--ink);
+  }
+
+  .button-outline:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .button-on-solid {
+    background: #ffffff;
+    color: #173fae;
+  }
+
+  .button-on-solid:hover {
+    background: #e7eeff;
+  }
+
+  .button-ghost-on-solid {
+    border-color: rgb(255 255 255 / 0.55);
+    color: #ffffff;
+  }
+
+  .button-ghost-on-solid:hover {
+    background: var(--solid-strong);
+  }
+
+  /* Garis skala alat ukur: motif untuk SiTera, aplikasi layanan tera. */
+  .scale-marks {
+    --tick: color-mix(in srgb, currentColor 65%, transparent);
+    background-image:
+      repeating-linear-gradient(90deg, var(--tick) 0 2px, transparent 2px 100px),
+      repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 50px),
+      repeating-linear-gradient(90deg, var(--tick) 0 1px, transparent 1px 10px);
+    background-repeat: no-repeat;
+    background-size:
+      100% 100%,
+      100% 68%,
+      100% 40%;
+  }
+
+  .summary-dialog {
+    width: min(100% - 2rem, 36rem);
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 1.5rem;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--card-shadow-lift);
+  }
+
+  .summary-dialog::backdrop {
+    background: rgb(8 12 24 / 0.6);
+  }
+}
+
+/* --- Gerak ----------------------------------------------------------------
+   Kartu selalu tampil secara bawaan. RevealOnScroll hanya menandai kartu di
+   bawah layar, jadi isi tidak hilang bila JavaScript atau animasi gagal. */
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-reveal-state="pending"] {
+    opacity: 0;
+  }
+
+  [data-reveal-state="shown"] {
+    animation: reveal 480ms cubic-bezier(0.2, 0.7, 0.3, 1) var(--reveal-delay, 0ms) backwards;
+  }
+
+  .summary-dialog[open] {
+    animation: reveal 220ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .card-lift:hover {
+      translate: 0 -3px;
+      box-shadow: var(--card-shadow-lift);
+    }
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
